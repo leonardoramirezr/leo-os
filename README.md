@@ -16,6 +16,7 @@ phone home screen: every app is an icon.
 - Reloj: https://leonardoramirezr.github.io/leo-os/reloj/
 - Plantillas: https://leonardoramirezr.github.io/leo-os/plantillas/
 - Markdown Table: https://leonardoramirezr.github.io/leo-os/markdown-table/
+- Rosario: https://leonardoramirezr.github.io/leo-os/rosario/
 
 ## Layout
 
@@ -1046,3 +1047,21 @@ an image.
   change is on screen at once and sent after a pause in the typing (0.8 s), or at once when the app
   is hidden; every write is the whole row. Until the database has it, the copy says so, and the next
   time the app opens that copy is sent before anything is read.
+
+## Rosario
+
+The rosary, for whoever leads it: the whole of it on one page, the five mysteries in order.
+
+- Each mystery is a Padre nuestro, ten Avemarías and a Gloria. Every prayer the leader says (Monitor)
+  has a box to tick; what everybody answers (Pueblo) is shown under it, on a tint of its own, with
+  none. The first Avemaría of each mystery is written out; the other nine are their title alone.
+- Each box is ticked on its own: ticking the third Avemaría leaves the first two as they were.
+- The mysteries are the day's (gozosos on Monday and Saturday, dolorosos on Tuesday and Friday,
+  gloriosos on Wednesday and Sunday, luminosos on Thursday), and can be changed along the top; the
+  ticks stay, since the prayers are the same. Once a prayer is ticked, the mysteries stay those even if
+  midnight comes halfway through.
+- The rosary under way is kept on the device (`rosario:rosary`), so opening the app again finds it
+  where it was. Untouched for six hours, it was another rosary: the app opens on a new one. The arrow
+  at the top left, or **Empezar de nuevo** at the end, starts over.
+- The screen is kept on while the rosary is being led, so it does not lock in the middle of a prayer:
+  until it is finished, or ten minutes go by without a touch.
