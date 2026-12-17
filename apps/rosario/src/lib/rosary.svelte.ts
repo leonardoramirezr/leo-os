@@ -4,7 +4,8 @@
 // It is kept on the device, as Caminadora's run is: iOS may close the app in the background, and
 // opening it again has to find the rosary where it was, not in the account of every other phone.
 import { local } from '@leo-os/shared';
-import { isSetId, setOfDay, TOTAL, type SetId } from './prayers';
+import { isSetId, setOfDay, type SetId } from './mysteries';
+import { TOTAL } from './prayers';
 
 /** Untouched this long, it was another rosary: the app opens on a new one, with the day's mysteries. */
 const STALE = 6 * 60 * 60 * 1000;

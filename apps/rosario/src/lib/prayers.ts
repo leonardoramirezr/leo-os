@@ -1,6 +1,14 @@
 // What is prayed, and in which order: five mysteries, each a Padre nuestro, ten Avemarías and a
-// Gloria. Each prayer is split the way a group prays it, the first half said by the one leading
-// (Monitor) and the rest answered by everybody else (Pueblo).
+// Gloria, and then the prayers a rosary ends with in Mexico. Each prayer is split the way a group
+// prays it, the first half said by the one leading (Monitor) and the rest answered by everybody else
+// (Pueblo); a few are said by everyone together.
+import { SETS, type Reading, type SetId } from './mysteries';
+
+/** A run of a litany's invocations that the people answer the same way. */
+export interface LitanyGroup {
+	response: string;
+	lines: string[];
+}
 
 export interface Prayer {
 	/** Its place in the rosary, the same whichever mysteries are prayed: what is ticked is a place. */
@@ -8,96 +16,26 @@ export interface Prayer {
 	title: string;
 	/** What a screen reader calls it, where the title alone would be one of ten alike: «Avemaría 3». */
 	name: string;
+	/** A line under the title: what it is prayed for, or which of the three Avemarías. */
+	note?: string;
 	/** Missing from the second Avemaría of a mystery on: by then the leader knows it by heart. */
 	leader?: string;
+	/** Whether everyone says `leader` along with the leader, with nothing for the people to answer. */
+	together?: boolean;
 	people?: string;
+	/** A litany, invocation by invocation, instead of `leader` and `people`. */
+	litany?: LitanyGroup[];
 }
 
-export interface Mystery {
+export interface Section {
 	/** «Primer misterio gozoso». */
 	heading: string;
 	/** «La Encarnación del Hijo de Dios». */
 	title: string;
+	/** Read aloud before the prayers: only the mysteries have them. */
+	reading?: Reading;
+	reflection?: string;
 	prayers: Prayer[];
-}
-
-export type SetId = 'gozosos' | 'dolorosos' | 'gloriosos' | 'luminosos';
-
-interface MysterySet {
-	id: SetId;
-	/** As the picker shows it: «Gozosos». */
-	name: string;
-	/** The days it is prayed on, short. */
-	days: string;
-	/** The adjective after «misterio», singular. */
-	singular: string;
-	titles: [string, string, string, string, string];
-}
-
-export const SETS: MysterySet[] = [
-	{
-		id: 'gozosos',
-		name: 'Gozosos',
-		days: 'Lun · Sáb',
-		singular: 'gozoso',
-		titles: [
-			'La Encarnación del Hijo de Dios',
-			'La Visitación de Nuestra Señora a su prima santa Isabel',
-			'El Nacimiento del Hijo de Dios',
-			'La Presentación del Niño Jesús en el Templo',
-			'El Niño Jesús perdido y hallado en el Templo'
-		]
-	},
-	{
-		id: 'dolorosos',
-		name: 'Dolorosos',
-		days: 'Mar · Vie',
-		singular: 'doloroso',
-		titles: [
-			'La Oración de Jesús en el Huerto',
-			'La Flagelación del Señor',
-			'La Coronación de espinas',
-			'Jesús con la Cruz a cuestas',
-			'La Crucifixión y Muerte de Nuestro Señor'
-		]
-	},
-	{
-		id: 'gloriosos',
-		name: 'Gloriosos',
-		days: 'Mié · Dom',
-		singular: 'glorioso',
-		titles: [
-			'La Resurrección del Hijo de Dios',
-			'La Ascensión del Señor al Cielo',
-			'La Venida del Espíritu Santo sobre los Apóstoles',
-			'La Asunción de Nuestra Señora a los Cielos',
-			'La Coronación de la Santísima Virgen como Reina de Cielos y Tierra'
-		]
-	},
-	{
-		id: 'luminosos',
-		name: 'Luminosos',
-		days: 'Jue',
-		singular: 'luminoso',
-		titles: [
-			'El Bautismo de Jesús en el Jordán',
-			'La Autorrevelación de Jesús en las bodas de Caná',
-			'El Anuncio del Reino de Dios invitando a la conversión',
-			'La Transfiguración del Señor',
-			'La Institución de la Eucaristía'
-		]
-	}
-];
-
-/** The mysteries of each day of the week, Sunday first as `Date.getDay()` counts. */
-const BY_DAY: SetId[] = ['gloriosos', 'gozosos', 'dolorosos', 'gloriosos', 'luminosos', 'dolorosos', 'gozosos'];
-
-export function setOfDay(date = new Date()): SetId {
-	return BY_DAY[date.getDay()];
-}
-
-export function isSetId(value: unknown): value is SetId {
-	return SETS.some((set) => set.id === value);
 }
 
 const ORDINALS = ['Primer', 'Segundo', 'Tercer', 'Cuarto', 'Quinto'];
@@ -110,10 +48,12 @@ const OUR_FATHER = {
 		'Danos hoy nuestro pan de cada día; perdona nuestras ofensas como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación y líbranos del mal. Amén.'
 };
 
+const HAIL_MARY_REST =
+	'llena eres de gracia; el Señor es contigo, bendita Tú eres entre todas las mujeres y bendito es el fruto de tu vientre, Jesús.';
+
 const HAIL_MARY = {
 	title: 'Avemaría',
-	leader:
-		'Dios te salve, María, llena eres de gracia; el Señor es contigo, bendita Tú eres entre todas las mujeres y bendito es el fruto de tu vientre, Jesús.',
+	leader: `Dios te salve, María, ${HAIL_MARY_REST}`,
 	people:
 		'Santa María, Madre de Dios, ruega por nosotros, pecadores, ahora y en la hora de nuestra muerte. Amén.'
 };
@@ -124,15 +64,17 @@ const GLORY_BE = {
 	people: 'Como era en el principio, ahora y siempre, por los siglos de los siglos. Amén.'
 };
 
-/** The rosary of a set of mysteries, in the order it is prayed. */
-export function mysteriesOf(id: SetId): Mystery[] {
+/** The five mysteries of a set, in the order they are prayed. */
+export function mysteriesOf(id: SetId): Section[] {
 	const set = SETS.find((entry) => entry.id === id) ?? SETS[0];
 
-	return set.titles.map((title, index) => {
+	return set.mysteries.map(({ title, reading, reflection }, index) => {
 		const n = index + 1;
 		return {
 			heading: `${ORDINALS[index]} misterio ${set.singular}`,
 			title,
+			reading,
+			reflection,
 			prayers: [
 				{ id: `${n}-padre`, name: OUR_FATHER.title, ...OUR_FATHER },
 				...Array.from({ length: 10 }, (_, k): Prayer => {
@@ -145,5 +87,172 @@ export function mysteriesOf(id: SetId): Mystery[] {
 	});
 }
 
-/** Every place in the rosary, whichever the mysteries: 5 × (1 + 10 + 1). */
-export const TOTAL = mysteriesOf('gozosos').reduce((sum, mystery) => sum + mystery.prayers.length, 0);
+/** The Litany of Loreto, with the invocations added since 1980 in the places Rome gave them. */
+const LITANY: LitanyGroup[] = [
+	{ response: 'Señor, ten piedad.', lines: ['Señor, ten piedad.'] },
+	{ response: 'Cristo, ten piedad.', lines: ['Cristo, ten piedad.'] },
+	{ response: 'Señor, ten piedad.', lines: ['Señor, ten piedad.'] },
+	{ response: 'Cristo, óyenos.', lines: ['Cristo, óyenos.'] },
+	{ response: 'Cristo, escúchanos.', lines: ['Cristo, escúchanos.'] },
+	{
+		response: 'ten piedad de nosotros.',
+		lines: [
+			'Dios, Padre celestial,',
+			'Dios Hijo, Redentor del mundo,',
+			'Dios Espíritu Santo,',
+			'Santísima Trinidad, un solo Dios,'
+		]
+	},
+	{
+		response: 'ruega por nosotros.',
+		lines: [
+			'Santa María,',
+			'Santa Madre de Dios,',
+			'Santa Virgen de las vírgenes,',
+			'Madre de Cristo,',
+			'Madre de la Iglesia,',
+			'Madre de misericordia,',
+			'Madre de la divina gracia,',
+			'Madre de la esperanza,',
+			'Madre purísima,',
+			'Madre castísima,',
+			'Madre siempre virgen,',
+			'Madre inmaculada,',
+			'Madre amable,',
+			'Madre admirable,',
+			'Madre del buen consejo,',
+			'Madre del Creador,',
+			'Madre del Salvador,',
+			'Virgen prudentísima,',
+			'Virgen digna de veneración,',
+			'Virgen digna de alabanza,',
+			'Virgen poderosa,',
+			'Virgen clemente,',
+			'Virgen fiel,',
+			'Espejo de justicia,',
+			'Trono de la sabiduría,',
+			'Causa de nuestra alegría,',
+			'Vaso espiritual,',
+			'Vaso digno de honor,',
+			'Vaso de insigne devoción,',
+			'Rosa mística,',
+			'Torre de David,',
+			'Torre de marfil,',
+			'Casa de oro,',
+			'Arca de la alianza,',
+			'Puerta del cielo,',
+			'Estrella de la mañana,',
+			'Salud de los enfermos,',
+			'Refugio de los pecadores,',
+			'Consuelo de los migrantes,',
+			'Consuelo de los afligidos,',
+			'Auxilio de los cristianos,',
+			'Reina de los ángeles,',
+			'Reina de los patriarcas,',
+			'Reina de los profetas,',
+			'Reina de los apóstoles,',
+			'Reina de los mártires,',
+			'Reina de los confesores,',
+			'Reina de las vírgenes,',
+			'Reina de todos los santos,',
+			'Reina concebida sin pecado original,',
+			'Reina asunta a los cielos,',
+			'Reina del santísimo Rosario,',
+			'Reina de la familia,',
+			'Reina de la paz,'
+		]
+	},
+	{ response: 'perdónanos, Señor.', lines: ['Cordero de Dios, que quitas el pecado del mundo,'] },
+	{ response: 'escúchanos, Señor.', lines: ['Cordero de Dios, que quitas el pecado del mundo,'] },
+	{ response: 'ten piedad de nosotros.', lines: ['Cordero de Dios, que quitas el pecado del mundo,'] }
+];
+
+/** The three Avemarías to the Virgin as Daughter, Mother and Spouse, as they are said in Mexico. */
+const THREE_HAIL_MARYS: [string, string][] = [
+	['Hija de Dios Padre', 'Virgen purísima antes del parto; en tus manos encomendamos nuestra fe para que la ilumines'],
+	['Madre de Dios Hijo', 'Virgen purísima en el parto; en tus manos encomendamos nuestra esperanza para que la alientes'],
+	[
+		'Esposa de Dios Espíritu Santo',
+		'Virgen purísima después del parto; en tus manos encomendamos nuestra caridad para que la inflames'
+	]
+];
+
+const FOR_THE_POPE = 'Por las intenciones del Papa';
+
+/** What comes after the fifth mystery. */
+export const CLOSING: Section = {
+	heading: 'Al terminar los misterios',
+	title: 'Oraciones finales',
+	prayers: [
+		...THREE_HAIL_MARYS.map(([title, virtue], index): Prayer => ({
+			id: `fin-ave-${index + 1}`,
+			title: HAIL_MARY.title,
+			name: `${HAIL_MARY.title}, ${title}`,
+			note: title,
+			leader: `Dios te salve, María Santísima, ${title}, ${virtue}. ${HAIL_MARY_REST[0].toUpperCase()}${HAIL_MARY_REST.slice(1)}`,
+			people: HAIL_MARY.people
+		})),
+		{
+			id: 'fin-salve',
+			title: 'Salve',
+			name: 'Salve',
+			together: true,
+			leader:
+				'Dios te salve, Reina y Madre de misericordia, vida, dulzura y esperanza nuestra; Dios te salve. A ti llamamos los desterrados hijos de Eva; a ti suspiramos, gimiendo y llorando en este valle de lágrimas. Ea, pues, Señora, abogada nuestra, vuelve a nosotros esos tus ojos misericordiosos; y después de este destierro muéstranos a Jesús, fruto bendito de tu vientre. ¡Oh clementísima, oh piadosa, oh dulce Virgen María!'
+		},
+		{
+			id: 'fin-letania',
+			title: 'Letanía de la Santísima Virgen',
+			name: 'Letanía de la Santísima Virgen',
+			litany: LITANY
+		},
+		{
+			id: 'fin-ruega',
+			title: 'Ruega por nosotros',
+			name: 'Ruega por nosotros',
+			leader: 'Ruega por nosotros, santa Madre de Dios.',
+			people: 'Para que seamos dignos de alcanzar las promesas de nuestro Señor Jesucristo.'
+		},
+		{
+			id: 'fin-oremos',
+			title: 'Oremos',
+			name: 'Oremos',
+			leader:
+				'Te rogamos, Señor Dios nuestro, que nos concedas a nosotros, tus siervos, gozar de continua salud de alma y cuerpo; y que, por la gloriosa intercesión de la bienaventurada siempre Virgen María, nos veamos libres de las tristezas de la vida presente y disfrutemos de las alegrías eternas. Por Cristo nuestro Señor.',
+			people: 'Amén.'
+		},
+		// Their words are written out in every mystery above.
+		...[OUR_FATHER, HAIL_MARY, GLORY_BE].map(
+			({ title }, index): Prayer => ({
+				id: `fin-papa-${index + 1}`,
+				title,
+				name: `${title}, ${FOR_THE_POPE.toLowerCase()}`,
+				note: FOR_THE_POPE
+			})
+		),
+		{
+			id: 'fin-consagracion',
+			title: 'Consagración a la Virgen',
+			name: 'Consagración a la Virgen',
+			together: true,
+			leader:
+				'¡Oh Señora mía! ¡Oh Madre mía! Yo me ofrezco enteramente a ti, y en prueba de mi filial afecto te consagro en este día mis ojos, mis oídos, mi lengua, mi corazón; en una palabra, todo mi ser. Ya que soy todo tuyo, oh Madre de bondad, guárdame y defiéndeme como cosa y posesión tuya. Amén.'
+		},
+		{
+			id: 'fin-dulce-madre',
+			title: 'Dulce Madre',
+			name: 'Dulce Madre',
+			together: true,
+			leader:
+				'Dulce Madre, no te alejes, tu vista de mí no apartes; ven conmigo a todas partes y solo nunca me dejes. Ya que me proteges tanto, como verdadera Madre, haz que me bendiga el Padre, el Hijo y el Espíritu Santo. Amén.'
+		}
+	]
+};
+
+/** The whole rosary, from the first mystery to the last prayer. */
+export function rosaryOf(id: SetId): Section[] {
+	return [...mysteriesOf(id), CLOSING];
+}
+
+/** Every place in the rosary, whichever the mysteries: 5 × (1 + 10 + 1), and the closing prayers. */
+export const TOTAL = rosaryOf('gozosos').reduce((sum, section) => sum + section.prayers.length, 0);

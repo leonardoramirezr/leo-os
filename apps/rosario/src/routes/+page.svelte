@@ -1,9 +1,11 @@
 <script lang="ts">
-	// The whole rosary on one page, for whoever leads it: the five mysteries in order, a box for each
-	// prayer the leader says and, under it, what everybody answers.
+	// The whole rosary on one page, for whoever leads it: the five mysteries in order, each with its
+	// Gospel and a reflection to read aloud, then the closing prayers; a box for each prayer the leader
+	// says and, under it, what everybody answers.
 	import { HomeButton } from '@leo-os/shared';
 	import { keepAwake, letSleep } from '$lib/device';
-	import { mysteriesOf, SETS, TOTAL } from '$lib/prayers';
+	import { SETS } from '$lib/mysteries';
+	import { rosaryOf, TOTAL } from '$lib/prayers';
 	import { rosary } from '$lib/rosary.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import PrayerItem from '$lib/components/PrayerItem.svelte';
@@ -11,7 +13,7 @@
 	/** Untouched this long, the phone is no longer being led from: its screen may lock again. */
 	const IDLE = 10 * 60 * 1000;
 
-	const mysteries = $derived(mysteriesOf(rosary.set));
+	const sections = $derived(rosaryOf(rosary.set));
 	const setName = $derived(SETS.find((set) => set.id === rosary.set)?.name.toLowerCase() ?? '');
 	const caption = $derived(
 		`Misterios ${setName} · ${rosary.finished ? 'terminado' : `${rosary.count} de ${TOTAL}`}`
@@ -85,16 +87,30 @@
 		{/each}
 	</div>
 
-	{#each mysteries as mystery, index (index)}
-		<section class="mystery" aria-labelledby="mystery-{index}">
-			<p class="heading">{mystery.heading}</p>
-			<h2 id="mystery-{index}">{mystery.title}</h2>
+	{#each sections as section, index (index)}
+		<section class="section" aria-labelledby="section-{index}">
+			<p class="heading">{section.heading}</p>
+			<h2 id="section-{index}">{section.title}</h2>
+
+			{#if section.reading}
+				<div class="reading">
+					<p class="label">
+						Evangelio según {section.reading.gospel}
+						<span class="verses">{section.reading.verses}</span>
+					</p>
+					<p class="text">{section.reading.text}</p>
+					{#if section.reflection}
+						<p class="label">Reflexión</p>
+						<p class="text">{section.reflection}</p>
+					{/if}
+				</div>
+			{/if}
 
 			<ul class="group">
-				{#each mystery.prayers as prayer (prayer.id)}
+				{#each section.prayers as prayer (prayer.id)}
 					<PrayerItem
 						{prayer}
-						mystery={mystery.heading}
+						section={section.heading}
 						done={rosary.done.has(prayer.id)}
 						ontoggle={() => rosary.toggle(prayer.id)}
 					/>
@@ -204,7 +220,7 @@
 		font-size: 11px;
 	}
 
-	.mystery {
+	.section {
 		margin-top: 28px;
 	}
 
@@ -224,6 +240,47 @@
 		font-weight: 600;
 		line-height: 1.25;
 		text-wrap: balance;
+	}
+
+	/* Read aloud before the prayers, by the leader or whoever they ask: nothing to tick. */
+	.reading {
+		margin-bottom: 12px;
+		padding: 14px 16px 16px;
+		border-left: 3px solid var(--accent);
+		border-radius: 12px;
+		background: var(--group);
+	}
+
+	.label {
+		margin: 0 0 4px;
+		color: var(--accent);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		line-height: 16px;
+		text-transform: uppercase;
+	}
+
+	.label + .text + .label {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid var(--border);
+	}
+
+	.verses {
+		margin-left: 4px;
+		color: var(--muted);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: none;
+	}
+
+	.text {
+		margin: 0;
+		font-family: var(--serif);
+		font-size: 19px;
+		line-height: 1.5;
+		overflow-wrap: break-word;
 	}
 
 	.group {

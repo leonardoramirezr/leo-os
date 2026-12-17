@@ -1050,11 +1050,19 @@ an image.
 
 ## Rosario
 
-The rosary, for whoever leads it: the whole of it on one page, the five mysteries in order.
+The rosary, for whoever leads it: the whole of it on one page, the five mysteries in order and then
+the prayers it ends with in Mexico.
 
-- Each mystery is a Padre nuestro, ten Avemarías and a Gloria. Every prayer the leader says (Monitor)
-  has a box to tick; what everybody answers (Pueblo) is shown under it, on a tint of its own, with
-  none. The first Avemaría of each mystery is written out; the other nine are their title alone.
+- Each mystery opens with a few verses of the Gospel and a short reflection, to be read aloud
+  (`apps/rosario/src/lib/mysteries.ts`), and goes on with a Padre nuestro, ten Avemarías and a Gloria.
+  Every prayer the leader says (Monitor) has a box to tick; what everybody answers (Pueblo) is shown
+  under it, on a tint of its own, with none. The first Avemaría of each mystery is written out; the
+  other nine are their title alone. The readings and reflections have no box: they are not prayers.
+- After the fifth mystery: the three Avemarías to the Daughter of God the Father, the Mother of God
+  the Son and the Spouse of the Holy Spirit; the Salve; the Litany of Loreto, invocation by
+  invocation with what the people answer, and its closing prayer; a Padre nuestro, an Avemaría and a
+  Gloria for the Pope's intentions; «Oh Señora mía» and «Dulce Madre». What everyone says together is
+  marked Todos and keeps its box. The litany has a single box, on its title.
 - Each box is ticked on its own: ticking the third Avemaría leaves the first two as they were.
 - The mysteries are the day's (gozosos on Monday and Saturday, dolorosos on Tuesday and Friday,
   gloriosos on Wednesday and Sunday, luminosos on Thursday), and can be changed along the top; the
