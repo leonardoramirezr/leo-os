@@ -63,6 +63,12 @@
 </li>
 
 <style>
+	/* Its own formatting context: otherwise the people's bottom margin escapes the last prayer of a card,
+	   and their tint touches the card's edge. */
+	.prayer {
+		display: flow-root;
+	}
+
 	.prayer:not(:first-child) {
 		border-top: 1px solid var(--border);
 	}
