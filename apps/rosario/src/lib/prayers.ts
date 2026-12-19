@@ -1,5 +1,5 @@
-// What is prayed, and in which order: five mysteries, each a Padre nuestro, ten Avemarías and a
-// Gloria, and then the prayers a rosary ends with in Mexico. Each prayer is split the way a group
+// What is prayed, and in which order: the prayers a rosary opens with in Mexico, five mysteries, each
+// a Padre nuestro, ten Avemarías and a Gloria, and then the prayers it ends with. Each prayer is split the way a group
 // prays it, the first half said by the one leading (Monitor) and the rest answered by everybody else
 // (Pueblo); a few are said by everyone together.
 import { SETS, type Reading, type SetId } from './mysteries';
@@ -177,6 +177,45 @@ const THREE_HAIL_MARYS: [string, string][] = [
 	]
 ];
 
+/** What comes before the first mystery. */
+export const OPENING: Section = {
+	heading: 'Antes de los misterios',
+	title: 'Oraciones iniciales',
+	prayers: [
+		{
+			id: 'ini-senal',
+			title: 'Señal de la cruz',
+			name: 'Señal de la cruz',
+			together: true,
+			leader:
+				'Por la señal de la Santa Cruz, de nuestros enemigos líbranos, Señor, Dios nuestro. En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.'
+		},
+		{
+			id: 'ini-contricion',
+			title: 'Acto de contrición',
+			name: 'Acto de contrición',
+			together: true,
+			leader:
+				'Señor mío Jesucristo, Dios y Hombre verdadero, Creador, Padre y Redentor mío; por ser Tú quien eres, bondad infinita, y porque te amo sobre todas las cosas, me pesa de todo corazón haberte ofendido; también me pesa porque puedes castigarme con las penas del infierno. Ayudado de tu divina gracia, propongo firmemente nunca más pecar, confesarme y cumplir la penitencia que me fuere impuesta. Amén.'
+		},
+		{
+			id: 'ini-labios',
+			title: 'Señor, abre mis labios',
+			name: 'Señor, abre mis labios',
+			leader: 'Señor, abre mis labios.',
+			people: 'Y mi boca proclamará tu alabanza.'
+		},
+		{
+			id: 'ini-auxilio',
+			title: 'Dios mío, ven en mi auxilio',
+			name: 'Dios mío, ven en mi auxilio',
+			leader: 'Dios mío, ven en mi auxilio.',
+			people: 'Señor, date prisa en socorrerme.'
+		},
+		{ id: 'ini-gloria', name: GLORY_BE.title, ...GLORY_BE }
+	]
+};
+
 const FOR_THE_POPE = 'Por las intenciones del Papa';
 
 /** What comes after the fifth mystery. */
@@ -249,10 +288,10 @@ export const CLOSING: Section = {
 	]
 };
 
-/** The whole rosary, from the first mystery to the last prayer. */
+/** The whole rosary, from the sign of the cross to the last prayer. */
 export function rosaryOf(id: SetId): Section[] {
-	return [...mysteriesOf(id), CLOSING];
+	return [OPENING, ...mysteriesOf(id), CLOSING];
 }
 
-/** Every place in the rosary, whichever the mysteries: 5 × (1 + 10 + 1), and the closing prayers. */
+/** Every place in the rosary, whichever the mysteries: the opening prayers, 5 × (1 + 10 + 1), the closing. */
 export const TOTAL = rosaryOf('gozosos').reduce((sum, section) => sum + section.prayers.length, 0);

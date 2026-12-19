@@ -1,7 +1,7 @@
 <script lang="ts">
-	// The whole rosary on one page, for whoever leads it: the five mysteries in order, each with its
-	// Gospel and a reflection to read aloud, then the closing prayers; a box for each prayer the leader
-	// says and, under it, what everybody answers.
+	// The whole rosary on one page, for whoever leads it: the opening prayers, the five mysteries in
+	// order, each with its Gospel and a reflection to read aloud, then the closing prayers; a box for
+	// each prayer the leader says and, under it, what everybody answers.
 	import { HomeButton } from '@leo-os/shared';
 	import { keepAwake, letSleep } from '$lib/device';
 	import { SETS } from '$lib/mysteries';

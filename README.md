@@ -1050,9 +1050,11 @@ an image.
 
 ## Rosario
 
-The rosary, for whoever leads it: the whole of it on one page, the five mysteries in order and then
-the prayers it ends with in Mexico.
+The rosary, for whoever leads it: the whole of it on one page, as it is prayed in Mexico, from the
+opening prayers to the closing ones.
 
+- First the opening prayers: «Por la señal de la Santa Cruz», the act of contrition, «Señor, abre mis
+  labios», «Dios mío, ven en mi auxilio» and a Gloria.
 - Each mystery opens with a few verses of the Gospel and a short reflection, to be read aloud
   (`apps/rosario/src/lib/mysteries.ts`), and goes on with a Padre nuestro, ten Avemarías and a Gloria.
   Every prayer the leader says (Monitor) has a box to tick; what everybody answers (Pueblo) is shown
